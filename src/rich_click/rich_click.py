@@ -129,21 +129,29 @@ def _get_rich_formatter(formatter: Optional[click.HelpFormatter] = None) -> Rich
     Args:
         formatter: A possible Rich help formatter
     """
-    if formatter and isinstance(formatter, RichHelpFormatter):
+    global _rich_formatter
+    
+    # 1. Return formatter if it exists and is a RichHelpFormatter
+    if formatter is not None and isinstance(formatter, RichHelpFormatter):
         return formatter
-
-    global _formatter
-    if _formatter:
-        return _formatter
-    ctx = click.get_current_context(True)
-    if ctx:
-        formatter = ctx.make_formatter()
-        if isinstance(formatter, RichHelpFormatter):
-            _formatter = formatter
-            return _formatter
-
-    _formatter = RichHelpFormatter(config=get_module_help_configuration())
-    return _formatter
+    
+    # 2. Return cached module-level formatter if it exists
+    if _rich_formatter is not None:
+        return _rich_formatter
+    
+    # 3. Try to get formatter from active click Context and cache it
+    try:
+        ctx = click.get_current_context()
+        if hasattr(ctx, 'formatter_class') and ctx.formatter_class == RichHelpFormatter:
+            _rich_formatter = ctx.make_formatter()
+            return _rich_formatter
+    except RuntimeError:
+        # No active context
+        pass
+    
+    # 4. Create new formatter from module-level settings (default)
+    _rich_formatter = RichHelpFormatter()
+    return _rich_formatter
 
 
 def _make_rich_rext(
