@@ -741,11 +741,19 @@ def rich_format_error(self: click.ClickException, formatter: Optional[RichHelpFo
         console.print(Padding(config.errors_epilogue, (0, 1, 1, 1)))
 
 
-def rich_abort_error(formatter: Optional[RichHelpFormatter] = None) -> None:
+def rich_abort_error(formatter: Optional[RichHelpFormatter]=None) ->None:
     """Print richly formatted abort error."""
     formatter = _get_rich_formatter(formatter)
+    console = formatter.console
     config = formatter.config
-    formatter.console.print(config.aborted_text, style=config.style_aborted)
+    
+    console.print(
+        Padding(
+            config.aborted_text,
+            (1, 1, 1, 1),
+        ),
+        style=config.style_aborted,
+    )
 
 
 module_config: Optional[RichHelpConfiguration] = None
